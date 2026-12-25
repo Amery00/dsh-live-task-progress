@@ -1,16 +1,16 @@
 {
   "name": "dsh-live-task-progress",
-  "version": "0.2.2",
-  "description": "Live DSH task progress, ETA and output controls with resumable parallel downloads and optional SHA-256 verification.",
+  "version": "0.2.3-dsh02compat.1",
+  "description": "Live DSH task progress, ETA and output controls with resumable parallel downloads and optional SHA-256 verification. Fork build with DSH 0.2 compatibility.",
   "license": "MIT",
   "author": "HuanYuOWQ (https://github.com/HuanYuOWQ)",
-  "homepage": "https://github.com/HuanYuOWQ/dsh-live-task-progress#readme",
+  "homepage": "https://github.com/Amery00/dsh-live-task-progress#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/HuanYuOWQ/dsh-live-task-progress.git"
+    "url": "git+https://github.com/Amery00/dsh-live-task-progress.git"
   },
   "bugs": {
-    "url": "https://github.com/HuanYuOWQ/dsh-live-task-progress/issues"
+    "url": "https://github.com/Amery00/dsh-live-task-progress/issues"
   },
   "keywords": [
     "deepseek-harness",
@@ -39,6 +39,7 @@
     "lib/transfer.js",
     "lib/proxy.js",
     "lib/client.js",
+    "lib/working-directory-compat.js",
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
@@ -56,7 +57,7 @@
     "@deepseek-ai/schemastery": "^3.20.0"
   },
   "engines": {
-    "dsh": "^0.3.0-rc.2"
+    "dsh": ">=0.2.0-rc.2"
   },
   "dsh": {
     "bundle": {
