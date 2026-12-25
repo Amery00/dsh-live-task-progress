@@ -1,6 +1,6 @@
 # 任务进度条 · dsh-live-task-progress
 
-简体中文 · [English](README.en.md) · [下载插件](https://github.com/HuanYuOWQ/dsh-live-task-progress/releases) · [MIT 许可](LICENSE)
+简体中文 · [English](README.en.md) · [下载插件](https://github.com/Amery00/dsh-live-task-progress/releases) · [MIT 许可](LICENSE)
 
 **在 DeepSeek Harness（DSH）的输入框上方，看长任务跑到了哪一步。**
 
@@ -10,12 +10,24 @@
 
 *演示使用示例数据并加快了播放速度。会议提醒用于说明场景，暂停和继续由用户手动操作。*
 
+## DSH 0.2 兼容（本 fork）
+
+本仓库是 [HuanYuOWQ/dsh-live-task-progress](https://github.com/HuanYuOWQ/dsh-live-task-progress) 的 fork，基于上游 v0.2.2 增加了对 DSH 0.2（例如 DSH Desktop 2.0.17，内置内核 `0.2.0-rc.2`）的支持，安装包仍是同一个 `.tgz`：
+
+- **`workingDirectory` 兼容 shim**：DSH 0.3 起内核提供 `workingDirectory` 服务，0.2 没有，导致本插件 Host 端停在 `pending (waiting for service: workingDirectory)` 而不注册 `download_file`。本 fork 在 `cordis.patch.yml` 中额外插入 `working-directory-compat` 行（`lib/working-directory-compat.js`），用 `session.header.cwd` 提供 `ensure()` / `get()`；在 DSH 0.3+ 上检测到官方服务已注册时会自动跳过，不会冲突。
+- **客户端兼容**：DSH 0.3 的 slot 会向组件传入 `useSessionAccess`，0.2 没有，原版组件会因此在渲染时抛错并被 slot 框架移出。现在该 prop 缺失时默认按“允许”处理，DSH 0.3+ 上行为不变。
+- `engines.dsh` 放宽为 `>=0.2.0-rc.2`。
+
+安装方式不变，见下节。
+
 ## 安装
 
-1. 在 **dsh-market** 搜索 `dsh-live-task-progress`，点击「安装」并启用。也可以在 [Releases](https://github.com/HuanYuOWQ/dsh-live-task-progress/releases) 下载 `.tgz` 安装包，在 DSH 插件页安装。
+1. 在 DSH 插件页安装本 fork [Releases](https://github.com/Amery00/dsh-live-task-progress/releases) 里的 `.tgz` 安装包并启用（dsh-market 上的是上游版本，仅支持 DSH 0.3+）。也可以用 `pnpm pack` 自己打包后安装。
 2. **完全退出并重新启动 DSH**，让下载工具和任务面板都生效。
 
 **v0.2.2** 为任务行和日志面板加入进出动画。任务达到显示时长后平滑展开，结束时淡出并收起，其他任务会随之移动。退场期间操作按钮立即停用。开启系统的「减少动态效果」后会直接显示和隐藏。
+
+**本 fork v0.2.3-dsh02compat.1** 相对上游 v0.2.2 只增加了 DSH 0.2 兼容（见上节），其余行为不变。
 
 沿用 v0.2.1 的默认设置，命令没有预计耗时也能直接运行。旧配置若明确写过 `requireEstimate: true`，请删除该项或改为 `false` 以使用新默认值。
 
@@ -161,6 +173,7 @@ lib/transfer.js        断点检查、完整性验证与暂停控制
 lib/downloader.js      流式下载、Range 分段、速度/ETA、重试、取消
 lib/proxy.js           显式/环境/Windows 系统代理选择
 lib/client.js          输入框上方任务面板（Host 工具 UI 与 wait/估算解析）
+lib/working-directory-compat.js  DSH 0.2 的 workingDirectory 兼容 shim（0.3+ 自动跳过）
 locale/                插件元数据
 cordis.patch.yml       插件配置默认值
 test/                  可独立运行的测试

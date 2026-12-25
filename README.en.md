@@ -1,6 +1,6 @@
 # Live Task Progress for DeepSeek Harness
 
-English · [简体中文](README.md) · [Releases](https://github.com/HuanYuOWQ/dsh-live-task-progress/releases) · [MIT license](LICENSE)
+English · [简体中文](README.md) · [Releases](https://github.com/Amery00/dsh-live-task-progress/releases) · [MIT license](LICENSE)
 
 **Track long-running tasks just above the DSH message box.** See how much of a model has downloaded, pause it during a call, or open a build log while the command is still running. By default, tasks appear after 10 seconds.
 
@@ -8,12 +8,22 @@ English · [简体中文](README.md) · [Releases](https://github.com/HuanYuOWQ/
 
 *This accelerated demo uses sample data. The meeting reminder illustrates a use case. You control when to pause and resume.*
 
+## DSH 0.2 compatibility (this fork)
+
+This repository is a fork of [HuanYuOWQ/dsh-live-task-progress](https://github.com/HuanYuOWQ/dsh-live-task-progress) that adds DSH 0.2 support (for example DSH Desktop 2.0.17, which bundles core `0.2.0-rc.2`) on top of upstream v0.2.2. The installation artifact is still the same `.tgz`:
+
+- **`workingDirectory` compatibility shim**: DSH 0.3 core ships a `workingDirectory` service; 0.2 does not, which leaves this plugin's Host half `pending (waiting for service: workingDirectory)` and its `download_file` tool unregistered. This fork inserts an extra `working-directory-compat` row (`lib/working-directory-compat.js`) in `cordis.patch.yml`, providing `ensure()` / `get()` over `session.header.cwd`. When the real service is already registered on DSH 0.3+, the shim steps aside automatically.
+- **Client compatibility**: DSH 0.3 slots pass `useSessionAccess` to components; 0.2 does not, so the original component threw while rendering and was removed from its slot. The patched client treats a missing prop as “allowed”; behaviour on DSH 0.3+ is unchanged.
+- `engines.dsh` is relaxed to `>=0.2.0-rc.2`.
+
 ## Installation
 
-1. Search **dsh-market** for `dsh-live-task-progress`, then install and enable it. Alternatively, download the `.tgz` package from [Releases](https://github.com/HuanYuOWQ/dsh-live-task-progress/releases) and install it from the DSH Plugins page.
+1. Download the `.tgz` package from this fork's [Releases](https://github.com/Amery00/dsh-live-task-progress/releases) and install it from the DSH Plugins page (dsh-market carries the upstream build, which targets DSH 0.3+ only). You can also build the package yourself with `pnpm pack`.
 2. **Quit and restart DSH** to load both the download tool and the task panel.
 
 **v0.2.2** adds smooth transitions to task rows and live logs. Rows expand after the display delay, then fade and collapse when the task ends. Other rows move into place. Controls become inactive as soon as a row starts closing. The system's reduced motion preference disables these transitions.
+
+**This fork, v0.2.3-dsh02compat.1**, adds only the DSH 0.2 compatibility described above to upstream v0.2.2; everything else behaves the same.
 
 As in v0.2.1, commands run without an ETA by default. If an existing profile explicitly sets `requireEstimate: true`, remove it or set it to `false` to use the new default.
 
@@ -159,6 +169,7 @@ lib/transfer.js       checkpoints, checksum verification and pause controls
 lib/downloader.js     streaming download, Range segments, speed/ETA, retries, cancellation
 lib/proxy.js          explicit / environment / Windows system proxy selection
 lib/client.js         task panel above the composer (host-tool UI and wait/estimate parsing)
+lib/working-directory-compat.js  DSH 0.2 workingDirectory compatibility shim (skipped on 0.3+)
 locale/               plugin metadata
 cordis.patch.yml      plugin configuration defaults
 test/                 standalone tests
